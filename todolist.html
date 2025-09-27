@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List App</title>
+  <style>
+    /* Base Reset */
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #6added, #e596f4);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      background: rgb(249, 246, 248);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(37, 16, 16, 0.1);
+      width: 100%;
+      max-width: 1000px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 25px;
+    }
+
+    .form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .form input,
+    .form select,
+    .form button {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    .form button {
+      background-color: #848bd8;
+      color: white;
+      border: none;
+      transition: 0.3s ease;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+
+    .form button:hover {
+      background-color: #388e3c;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 10px;
+    }
+
+    th {
+      background-color: #1976d2;
+      color: white;
+      padding: 12px;
+      border-radius: 8px 8px 0 0;
+    }
+
+    td {
+      padding: 14px 10px;
+      background: #f9f9f9;
+      border-radius: 8px;
+      text-align: center;
+      vertical-align: middle;
+      transition: transform 0.2s ease;
+    }
+
+    tr:hover td {
+      transform: scale(1.01);
+      background: #f1f1f1;
+    }
+
+    .tag {
+      padding: 4px 8px;
+      border-radius: 20px;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .High { background-color: #e53935; }
+    .Medium { background-color: #fbc02d; color: black; }
+    .Low { background-color: #43a047; }
+
+    .status-dropdown {
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      border: 1px solid #ccc;
+      background-color: #fff;
+      color: #333;
+    }
+
+    .action-btn {
+      padding: 8px 12px;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      margin: 2px;
+      transition: 0.3s ease;
+    }
+
+    .edit-btn {
+      background-color: #ff9800;
+      color: white;
+    }
+
+    .edit-btn:hover {
+      background-color: #f57c00;
+    }
+
+    .delete-btn {
+      background-color: #f44336;
+      color: white;
+    }
+
+    .delete-btn:hover {
+      background-color: #d32f2f;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive */
+    @media screen and (max-width: 768px) {
+      .form {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>To-Do List</h1>
+    <div class="form">
+      <input type="text" id="taskName" placeholder="Enter task...">
+      <select id="priority">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <input type="date" id="startDate">
+      <input type="date" id="dueDate">
+      <button onclick="addTask()">➕ Add</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Start</th>
+          <th>Due</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="taskTable"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function addTask() {
+      const taskName = document.getElementById("taskName").value;
+      const priority = document.getElementById("priority").value;
+      const startDate = document.getElementById("startDate").value;
+      const dueDate = document.getElementById("dueDate").value;
+
+      if (!taskName || !startDate || !dueDate) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const task = {
+        id: Date.now(),
+        name: taskName,
+        priority,
+        startDate,
+        dueDate,
+        status: "Pending"
+      };
+
+      tasks.push(task);
+      renderTasks();
+      clearForm();
+    }
+
+    function renderTasks() {
+      const table = document.getElementById("taskTable");
+      table.innerHTML = "";
+
+      tasks.forEach(task => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${task.name}</td>
+          <td>${task.startDate}</td>
+          <td>${task.dueDate}</td>
+          <td><span class="tag ${task.priority}">${task.priority}</span></td>
+          <td>
+            <select class="status-dropdown" data-id="${task.id}">
+              <option value="Pending" ${task.status === "Pending" ? "selected" : ""}>Pending</option>
+              <option value="In Progress" ${task.status === "In Progress" ? "selected" : ""}>In Progress</option>
+              <option value="Completed" ${task.status === "Completed" ? "selected" : ""}>Completed</option>
+            </select>
+          </td>
+          <td>
+            <button class="action-btn edit-btn" onclick="editTask(${task.id})">✏️</button>
+            <button class="action-btn delete-btn" onclick="deleteTask(${task.id})">🗑️</button>
+          </td>
+        `;
+        table.appendChild(row);
+      });
+
+      // Attach change event to status dropdowns
+      document.querySelectorAll(".status-dropdown").forEach(select => {
+        select.addEventListener("change", function () {
+          const id = Number(this.getAttribute("data-id"));
+          const newStatus = this.value;
+          const task = tasks.find(t => t.id === id);
+          if (task) {
+            task.status = newStatus;
+          }
+        });
+      });
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      renderTasks();
+    }
+
+    function editTask(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      document.getElementById("taskName").value = task.name;
+      document.getElementById("priority").value = task.priority;
+      document.getElementById("startDate").value = task.startDate;
+      document.getElementById("dueDate").value = task.dueDate;
+
+      deleteTask(id); // Remove the task temporarily for editing
+    }
+
+    function clearForm() {
+      document.getElementById("taskName").value = "";
+      document.getElementById("priority").value = "Medium";
+      document.getElementById("startDate").value = "";
+      document.getElementById("dueDate").value = "";
+    }
+  </script>
+</body>
+</html>
